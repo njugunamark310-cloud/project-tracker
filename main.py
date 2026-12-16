@@ -4,9 +4,9 @@ import sys
 from rich.console import Console
 from rich.table import Table
 
-from tracker.models import User, Project
+from tracker.models import User, Project, Task
 from tracker.storage import load_data, save_data
-from tracker.utils import find_user, find_project
+from tracker.utils import find_user, find_project, find_task
 
 console = Console()
 
@@ -43,6 +43,38 @@ def list_projects(args, users, projects):
            table.add_row(p.title, p.description, p.due_date or "-", str(len(p.tasks)))
     console.print(table)
 
+def add_task (args, users, projects):
+    project = find_project(projects, args.project)
+    if any(t.title.lower() == args.title.strip().lower() for t in project.tasks):
+        raise ValueError(f"Task '{args.title}' already exists")
+    names = [find_user(users, n).name for n in args.contributor]
+    project.add_task(Task(args.title, contributors=names))
+    save_data(users, projects)
+    console.print(f"Added task {args.title}", style="green")
+
+def list_tasks(args, users, projects):
+    projects = find_project(projects, args.project)
+    table = Table("Title", "Status", "Contributors")
+    for task in projects.tasks:
+         table.add_row(task.title, task.status, ", ".join(task.contributors))
+    console.print(table)
+
+def complete_task(args, users, projects):
+    task = find_task(find_project(projects, args.project), args.title)
+    task.complete()
+    save_data(users, projects)
+    console.print(f"Completed {task.title}", style="green")
+
+
+def assign_task(args, users, projects):
+    task = find_task(find_project(projects, args.project), args.title)
+    name = find_user(users, args.user).name
+    if name not in task.contributors:
+        task.contributors.append(name)
+    save_data(users, projects)
+    console.print(f"Assigned {name} to {task.title}", style="green")
+
+
 def build_parser():
     parser = argparse.ArgumentParser(description="project tracker")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -67,6 +99,20 @@ def build_parser():
     cmd.add_argument("--search")
     cmd.set_defaults(func=list_projects)
 
+    for command, func in  [("add-task", add_task), ("complete-task", complete_task),
+                          ("assign-task", assign_task)]:
+        cmd = commands.add_parser(command, help=command.replace("-", " "))
+        cmd.add_argument("--project", required=True)
+        cmd.add_argument("--title", required=True)
+        cmd.set_defaults(func=func)
+        if func == add_task:
+            cmd.add_argument("--contributor", action="append", default=[])
+        if func == assign_task:
+            cmd.add_argument("--user", required=True)
+
+    cmd = commands.add_parser("list-tasks", help="Show a project's tasks")
+    cmd.add_argument("--project", required=True)
+    cmd.set_defaults(func=list_tasks)
     return parser
 
 def main():

@@ -13,7 +13,16 @@
       "owner_id": "cac9d7b2",
       "description": "",
       "due_date": "2026-12-20",
-      "tasks": []
+      "tasks": [
+        {
+          "id": "0a3ac670",
+          "title": "Implement add-task",
+          "status": "done",
+          "contributors": [
+            "Alex"
+          ]
+        }
+      ]
     }
   ]
 }
