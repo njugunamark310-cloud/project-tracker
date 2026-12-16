@@ -14,7 +14,10 @@ class User(Person):
 
     def to_dict(self):
         return {"id": self.id, "name": self.name, "email": self.email}
-        
+
+    @classmethod
+    def from_dict(cls, data):
+        return cls(data["name"], data["email"], data["id"])    
     @property 
     def name(self):
         return self._name
