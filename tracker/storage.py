@@ -16,13 +16,18 @@ def load_data(path=DATA_FILE):
         projects = [Project.from_dict(p) for p in data["projects"]]
     except (json.JSONDecodeError, KeyError) as error:
         raise ValueError(f"Data file {path} is damaged: {error}")
+    except OSError as error:
+        raise ValueError(f"Could not read {path}: {error}")
     return users, projects   
 
 def save_data(users, projects, path=DATA_FILE):
-    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     data = {
         "users": [user.to_dict() for user in users],
         "projects": [project.to_dict() for project in projects],
     }
-    with open(path, "w") as file:
-        json.dump(data, file, indent=2)
+    try:
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        with open(path, "w") as file:
+            json.dump(data, file, indent=2)
+    except OSError as error:
+        raise ValueError(f"Could not save {path}: {error}")
