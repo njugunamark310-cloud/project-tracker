@@ -1,10 +1,20 @@
+import uuid
 class Person:
     """Base class for anyone in the system."""
 
     def __init__(self, name, email=""):
         self.name = name
         self.email = email
+class User(Person):
+    """A person who owns projects."""
 
+    def __init__(self, name, email="", user_id=None):
+        super().__init__(name, email)
+        self.id = user_id or uuid.uuid4().hex[:8]
+
+    def to_dict(self):
+        return {"id": self.id, "name": self.name, "email": self.email}
+        
     @property 
     def name(self):
         return self._name
