@@ -27,4 +27,19 @@ class User(Person):
         if not value.strip():
             raise ValueError("Name cannot be empty")
         self._name = value.strip()
+
+class Task:
+    """A piece of work inside a project."""
+
+    def __init__(self, title, status="pending", contributors=None, task_id=None):
+        if not title.strip():
+            raise ValueError("Title cannot be empty")
+        self.title = title.strip()
+        self.status = status
+        self.contributors = contributors or []
+        self.id = task_id or uuid.uuid4().hex[:8]
+
+    def complete(self):
+        self.status = "done"
+    
         
