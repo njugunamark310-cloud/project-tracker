@@ -73,6 +73,27 @@ class Project:
 
     def add_task(self, task):
         self.tasks.append(task)
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "title": self.title,
+            "owner_id":self.owner_id,
+            "description": self.description,
+            "due_date": self.due_date,
+            "tasks": [task.to_dict() for task in self.tasks],
+        }
+
+    @classmethod
+    def from_dict(cls, data):
+        return cls(
+            title=data["title"],
+            owner_id=data["owner_id"],
+            description=data["description"],
+            due_date=data["due_date"],
+            tasks=[Task.from_dict(item) for item in data["tasks"]],
+            project_id=data["id"],
+        )
     
 
   
