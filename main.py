@@ -12,7 +12,7 @@ console = Console()
 
 def add_user(args, users, projects):
     if any(u.name.lower() == args.name.strip().lower() for u in users):
-        raise ValueError(f"Added user '{args.email}' already exists")
+        raise ValueError(f"User '{args.name}' already exists")
     users.append(User(args.name, args.email))
     save_data(users, projects)
     console.print(f"Added user {args.name}", style="green")

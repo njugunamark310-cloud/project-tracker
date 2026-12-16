@@ -9,7 +9,7 @@ def find_project(projects, title):
     for project in projects:
         if project.title.lower() == title.strip().lower():
             return project
-    raise ValueError(f"No project titled '{title}")
+    raise ValueError(f"No project titled '{title}'")
 
 def find_task(project, title):
     for task in project.tasks:

@@ -7,7 +7,7 @@ A command-line tool for managing users, projects and tasks.
 Requires Python 3.10+ and pipenv.
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/project-tracker.git
+git git@github.com:njugunamark310-cloud/project-tracker.git
 cd project-tracker
 pipenv install --dev
 ```
