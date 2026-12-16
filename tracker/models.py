@@ -24,8 +24,8 @@ class User(Person):
 
     @name.setter
     def name(self, value):
-        if not value.strip():
-            raise ValueError("Name cannot be empty")
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("Name must be a non-empty string")
         self._name = value.strip()
 
 class Task:
@@ -41,5 +41,17 @@ class Task:
 
     def complete(self):
         self.status = "done"
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "title": self.title,
+            "status": self.status,
+            "contributors": self.contributors,
+        }
+
+    @classmethod
+    def from_dict(cls, data):
+        return cls(data["title"], data["status"], data["contributors"], data["id"])
     
         
