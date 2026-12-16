@@ -1,0 +1,19 @@
+{
+  "users": [
+    {
+      "id": "cac9d7b2",
+      "name": "Alex",
+      "email": ""
+    }
+  ],
+  "projects": [
+    {
+      "id": "52d57901",
+      "title": "CLI Tool",
+      "owner_id": "cac9d7b2",
+      "description": "",
+      "due_date": "2026-12-20",
+      "tasks": []
+    }
+  ]
+}
