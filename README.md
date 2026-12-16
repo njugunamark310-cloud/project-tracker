@@ -26,6 +26,8 @@ Start each command with `pipenv run python main.py`.
 | Assign a user | `assign-task --project "Website" --title "Design" --user "Sam"` |
 | Complete a task | `complete-task --project "Website" --title "Design"` |
 | List tasks | `list-tasks --project "Website"` |
+| Edit a project | `edit-project --project "Website" --new-title "New Site" --due "5 Jan 2027"` |
+| Edit a task | `edit-task --project "Website" --title "Design" --status in-progress` |
 
 ## Tests
 
