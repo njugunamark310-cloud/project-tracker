@@ -74,6 +74,34 @@ def assign_task(args, users, projects):
     save_data(users, projects)
     console.print(f"Assigned {name} to {task.title}", style="green")
 
+def edit_project(args, users, projects):
+    project = find_project(projects, args.project)
+    if args.new_title is not None:
+        new = args.new_title.strip().lower()
+        if any(p is not project and p.title.lower() == new for p in projects):
+            raise ValueError(f"Project '{args.new_title}' already exists")
+        project.title = args.new_title
+    if args.description is not None:
+        project.description = args.description
+    if args.due is not None:
+        project.due_date = args.due
+    save_data(users, projects)
+    console.print(f"Updated project {project.title}", style="green")
+
+
+def edit_task(args, users, projects):
+    project = find_project(projects, args.project)
+    task = find_task(project, args.title)
+    if args.new_title is not None:
+        new = args.new_title.strip().lower()
+        if any(t is not task and t.title.lower() == new for t in project.tasks):
+            raise ValueError(f"Task '{args.new_title}' already exists")
+        task.title = args.new_title
+    if args.status is not None:
+        task.status = args.status
+    save_data(users, projects)
+    console.print(f"Updated task {task.title}", style="green")
+
 
 def build_parser():
     parser = argparse.ArgumentParser(description="project tracker")
@@ -113,6 +141,20 @@ def build_parser():
     cmd = commands.add_parser("list-tasks", help="Show a project's tasks")
     cmd.add_argument("--project", required=True)
     cmd.set_defaults(func=list_tasks)
+
+    cmd = commands.add_parser("edit-project", help="Change a project")
+    cmd.add_argument("--project", required=True)
+    cmd.add_argument("--new-title")
+    cmd.add_argument("--description")
+    cmd.add_argument("--due")
+    cmd.set_defaults(func=edit_project)
+
+    cmd = commands.add_parser("edit-task", help="Change a task")
+    cmd.add_argument("--project", required=True)
+    cmd.add_argument("--title", required=True)
+    cmd.add_argument("--new-title")
+    cmd.add_argument("--status")
+    cmd.set_defaults(func=edit_task)
     return parser
 
 def main():

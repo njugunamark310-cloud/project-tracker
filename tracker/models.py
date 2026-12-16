@@ -29,13 +29,35 @@ class User(Person):
             raise ValueError("Name must be a non-empty string")
         self._name = value.strip()
 
-class Task:
+class Titled:
+    """Shared title validation for tasks and projects."""
+
+    @property
+    def title(self):
+        return self._title
+
+    @title.setter
+    def title(self, value):
+        if not value.strip():
+            raise ValueError("Titke cannot be empty")
+        self._title = value.strip()
+
+        
+class Task(Titled):
     """A piece of work inside a project."""
 
+    @property
+    def status(self):
+        return self._status
+
+    @status.setter
+    def status(self, value):
+        if value not in ("pending", "in-progress", "done"):
+            raise ValueError("Status must be pending, in-progress or done")
+        self._status = value
+
     def __init__(self, title, status="pending", contributors=None, task_id=None):
-        if not title.strip():
-            raise ValueError("Title cannot be empty")
-        self.title = title.strip()
+        self.title = title
         self.status = status
         self.contributors = contributors or []
         self.id = task_id or uuid.uuid4().hex[:8]
@@ -55,19 +77,23 @@ class Task:
     def from_dict(cls, data):
         return cls(data["title"], data["status"], data["contributors"], data["id"])
     
-class Project:
+class Project(Titled):
     """A project owned by one user, holding many tasks."""
+
+    @property
+    def due_date(self):
+        return self._due_date
+
+    @due_date.setter
+    def due_date(self, value):
+        self._due_date = parser.parse(value).date().isoformat() if value else None
 
     def __init__(self, title, owner_id, description="", due_date=None,
                  tasks=None, project_id=None):
-        if not title.strip():
-            raise ValueError("Title cannot be empty")
-        self.title = title.strip()
+        self.title = title
         self.owner_id = owner_id
         self.description = description
-        self.due_date = None
-        if due_date:
-         self.due_date = parser.parse(due_date).date().isoformat()
+        self.due_date = due_date
         self.tasks = tasks or []
         self.id = project_id or uuid.uuid4().hex[:8]
 
